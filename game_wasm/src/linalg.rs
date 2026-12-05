@@ -47,14 +47,19 @@ impl Vec2 {
     /// TUGAS 4 (Bab 3.3): Proyeksikan vektor `u` (`self`) secara ortogonal pada vektor `a`.
     /// Rumus `proj_a(u) = ((u . a) / (a . a)) * a`
     /// Kembalikan `(0, 0)` jika `a . a` kurang dari `1e-12` untuk menghindari pembagian dengan nol.
-    pub fn project_onto(self, _a: Vec2) -> Vec2 {
-        todo!("Implementasikan proyeksi ortogonal")
+    pub fn project_onto(self, a: Vec2) -> Vec2 {
+    let denom = a.dot(a);
+    if denom < 1e-12 {
+        Vec2::new(0.0, 0.0)
+    } else {
+        a.scale(self.dot(a) / denom)
+    }
     }
 
     /// TUGAS 5 (Bab 3.3): Hitung kecepatan luncur dengan mengurangi komponen yang sejajar dengan vektor normal dinding.
     /// Rumus `v_slide = v - proj_normal(v)`
-    pub fn slide_along_wall(self, _wall_normal: Vec2) -> Vec2 {
-        todo!("Implementasikan komponen ortogonal terhadap normal dinding")
+    pub fn slide_along_wall(self, wall_normal: Vec2) -> Vec2 {
+    self.sub(self.project_onto(wall_normal))
     }
 }
 
@@ -62,14 +67,36 @@ impl Vec2 {
 /// Kembalikan `true` jika jarak ke pemain tidak melebihi `range` dan sudut antara arah
 /// hadap Trainer dan arah ke pemain tidak melebihi `fov_degrees / 2`.
 pub fn trainer_can_see(
-    _trainer_pos: Vec2,
-    _trainer_dir: Vec2,
-    _player_pos: Vec2,
-    _range: f32,
-    _fov_degrees: f32,
+    trainer_pos: Vec2,
+    trainer_dir: Vec2,
+    player_pos: Vec2,
+    range: f32,
+    fov_degrees: f32,
 ) -> bool {
     let _ = PI; // Gunakan (fov_degrees * 0.5 * PI / 180.0).cos()
-    todo!("Implementasikan deteksi jarak (Norm) dan sudut pandang (Dot Product)")
+    // Vektor dari trainer ke pemain
+    let d = player_pos.sub(trainer_pos);
+    let dist = d.norm();
+
+    // Cek jarak Euclidean terhadap range
+    if dist > range {
+        return false;
+    }
+
+    // Kasus jarak sangat dekat: anggap terlihat agar tidak terjadi pembagian 0
+    if dist < 1e-6 {
+        return true;
+    }
+
+    // cos(theta) = d_dir . f_dir (keduanya ternormalisasi)
+    let d_dir = d.normalize();
+    let f_dir = trainer_dir.normalize();
+    let cos_theta = d_dir.dot(f_dir);
+
+    // cos(fov/2) sebagai batas bawah (karena cos turun saat sudut naik)
+    let cos_half_fov = (fov_degrees * 0.5 * PI / 180.0).cos();
+
+    cos_theta >= cos_half_fov
 }
 
 // ==========================================
