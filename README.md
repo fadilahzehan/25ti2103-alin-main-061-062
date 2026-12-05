@@ -168,3 +168,9 @@ Unggah hasil pekerjaanmu pada penugasan di **Microsoft Teams** dengan menyertaka
 2. **Berkas `server/game.db`** hasil pengujianmu sendiri di dalam paket pengumpulan (berisi minimal satu akun dengan nama atau NIM-mu, serta kolom baru hasil migrasi SQLite). *(Catatan: apabila kamu juga meng-commit ke Git pribadi, file `.db` ada di `.gitignore`, sehingga perlu ditambahkan eksplisit dengan `git add -f server/game.db`.)*
 3. **Penjelasan singkat (3-5 kalimat)** di bagian bawah `README.md` (dan pada Isian 5.1 di Jobsheet) mengenai **modifikasi vektor** yang kamu buat.
 4. **Berkas [`docs/JOBSHEET_BAB3_VECTOR_VALLEY.docx`](docs/JOBSHEET_BAB3_VECTOR_VALLEY.docx)** yang telah diisi lengkap (potongan kode, tangkapan layar yang menunjukkan terminal, peramban, dan isi `game.db`, serta jawaban analisis).
+
+---
+
+## 8. Penjelasan Modifikasi Vektor
+
+Saya menambahkan tile baru bernilai 3 (zona angin, berwarna kuning-oranye) pada MAP di lib.rs. Saat pusat pemain berada di tile ini, setiap frame kecepatan pemain u ditambah vektor angin konstan w = (0.6, 0.0) lewat Vec2::add sehingga kecepatan akhirnya v = u + w sesuai konsep penjumlahan vektor Bab 3. Karena w searah sumbu X positif, pemain terdorong ke kanan walaupun tidak menekan tombol arah. Dorongan ini ditambahkan sebelum pengecekan tabrakan sehingga tetap diproses oleh sliding collision. Saat diuji di browser, pemain yang masuk ke zona angin bergeser dari x ≈ 80.7 menjadi x ≈ 152.1 sampai keluar dari tepi kanan zona.
