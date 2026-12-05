@@ -42,6 +42,10 @@ pub struct GameEngine {
     trainer_dir: Vec2,
     spotted: bool,
     input_mask: u8,
+    patrol_a: Vec2,
+    patrol_b: Vec2,
+    patrol_to_b: bool,
+    trainer_speed: f32,
 }
 
 #[wasm_bindgen]
@@ -56,6 +60,10 @@ impl GameEngine {
             trainer_dir: Vec2::new(-1.0, 0.0),
             spotted: false,
             input_mask: 0,
+            patrol_a: Vec2::new(120.0, 96.0),
+            patrol_b: Vec2::new(200.0, 96.0),
+            patrol_to_b: true,
+            trainer_speed: 0.5,
         };
         engine.render();
         engine
@@ -121,6 +129,21 @@ impl GameEngine {
             next.y = self.player_pos.y;
         }
         self.player_pos = next;
+
+        let target = if self.patrol_to_b {
+            self.patrol_b
+        } else {
+            self.patrol_a
+        };
+        let selisih = target.sub(self.trainer_pos);
+        if selisih.norm() <= self.trainer_speed {
+            self.trainer_pos = target;
+            self.patrol_to_b = !self.patrol_to_b;
+        } else {
+            let arah = selisih.normalize();
+            self.trainer_pos = self.trainer_pos.add(arah.scale(self.trainer_speed));
+            self.trainer_dir = arah;
+        }
 
         self.spotted = trainer_can_see(
             self.trainer_pos,
